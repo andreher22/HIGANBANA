@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-11-19
-- **Versión:** (se anota al instalar)
+- **Versión:** Vitest 5.1.1 (Playwright se anota en la fase 4)
 
 ## Contexto
 CineExplorer no tenía pruebas.

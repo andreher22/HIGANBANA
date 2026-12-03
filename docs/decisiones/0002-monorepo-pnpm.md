@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-11-19
-- **Versión:** (se anota al instalar)
+- **Versión:** pnpm 12.21.0 · Node 22 (`.nvmrc`)
 
 ## Contexto
 El proyecto tiene cuatro partes que comparten código: web, API, motor de reglas y esquemas.
