@@ -1,3 +1,2 @@
-// Esquemas Zod y tipos compartidos entre web, API y motor.
-// Se llenan en el issue #22.
-export {};
+// Esquemas Zod y tipos compartidos entre web, API y motor (decisión 0006).
+export * from "./perfil";

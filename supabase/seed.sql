@@ -1,0 +1,1 @@
+-- Catálogo: se genera en la fase 3 desde packages/shared/catalogo.

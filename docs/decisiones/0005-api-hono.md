@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-11-19
-- **Versión:** (se anota al instalar)
+- **Versión:** Hono 4.13 · @hono/node-server en local
 
 ## Contexto
 CineExplorer tuvo dos backends paralelos (Express local y funciones de Vercel), lo que duplicó trabajo y bugs.

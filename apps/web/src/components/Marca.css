@@ -1,0 +1,34 @@
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.marca__nombre {
+  font-family: var(--font-marca);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+
+.marca--chica .marca__lirio {
+  width: 2.25rem;
+}
+
+.marca--chica .marca__nombre {
+  font-size: 1.25rem;
+}
+
+.marca--grande {
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.marca--grande .marca__lirio {
+  width: min(70vw, 18rem);
+}
+
+.marca--grande .marca__nombre {
+  font-size: clamp(2.5rem, 12vw, 4.5rem);
+}

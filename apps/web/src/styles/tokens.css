@@ -1,0 +1,48 @@
+/*
+ * Tokens de diseño de Higanbana.
+ * Paleta de Itzel Galván (identidad visual, dic 2026): Deep Violet, Dark Burgundy,
+ * Crimson Red, Indigo Blue y Lavender White. Tipografía de marca: Cascadia Code.
+ *
+ * Contraste (WCAG AA, mínimo 4.5 en texto normal):
+ * - Lavender sobre Deep Violet: 17.4 · sobre Burgundy: 14.9
+ * - Lavender sobre Crimson (botones): 6.0 · sobre Indigo: 10.0
+ * - Crimson e Indigo NO pasan como texto sobre fondo oscuro (2.9 y 1.7). Para texto se
+ *   usan los tonos "-claro", derivados de la paleta. ✱ Propuesta: validar con Itzel.
+ */
+:root {
+  /* Paleta de Itzel */
+  --violeta-profundo: #170433;
+  --borgona-oscuro: #430030;
+  --rojo-carmesi: #b61930;
+  --azul-indigo: #271ab7;
+  --blanco-lavanda: #f8f2ff;
+
+  /* Tonos derivados para texto sobre fondo oscuro ✱ */
+  --rojo-carmesi-claro: #ff5a6e; /* 6.3 sobre violeta */
+  --azul-indigo-claro: #a59eff; /* 8.1 sobre violeta */
+  --lavanda-tenue: #c9b8e8; /* 10.4 sobre violeta: texto secundario */
+
+  /* Nombres del plan técnico (lo que usan los componentes) */
+  --color-bg: #0a0118;
+  --color-surface: var(--violeta-profundo);
+  --color-surface-2: var(--borgona-oscuro);
+  --color-brand: var(--rojo-carmesi);
+  --color-brand-text: var(--rojo-carmesi-claro);
+  --color-progress: var(--azul-indigo);
+  --color-progress-text: var(--azul-indigo-claro);
+  --color-text: var(--blanco-lavanda);
+  --color-text-muted: var(--lavanda-tenue);
+  --color-border: #3a2361;
+  --color-focus: var(--azul-indigo-claro);
+
+  --degradado-marca: linear-gradient(180deg, var(--violeta-profundo) 0%, var(--borgona-oscuro) 100%);
+
+  --font-marca: "Cascadia Code", ui-monospace, monospace;
+  --font-texto: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --radio: 16px;
+  --radio-sm: 10px;
+  --toque-min: 44px; /* botones de 44 px como mínimo (plan, fase 4) */
+  --espacio: clamp(1rem, 4vw, 1.5rem);
+  --ancho-max: 40rem;
+}
