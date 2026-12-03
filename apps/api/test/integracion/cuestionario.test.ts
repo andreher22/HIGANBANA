@@ -128,6 +128,32 @@ describe("cuestionario", () => {
     expect(data).toEqual([]);
   });
 
+  it("POST /plan/semana genera y guarda una semana con el motor", async () => {
+    const res = await pedir(conSalud, "POST", "/plan/semana", { semana: "2027-W04" });
+    expect(res.status).toBe(201);
+    const cuerpo = await res.json();
+    expect(cuerpo.plan.semana).toBe("2027-W04");
+    expect(cuerpo.plan.sesiones).toHaveLength(3);
+    const { data } = await conSalud.cliente.from("planes").select("semana").eq("usuario_id", conSalud.id);
+    expect(data).toEqual([{ semana: "2027-W04" }]);
+  });
+
+  it("GET /plan/semana devuelve el mismo plan guardado", async () => {
+    const a = await (await pedir(conSalud, "GET", "/plan/semana?semana=2027-W04")).json();
+    const b = await (await pedir(conSalud, "POST", "/plan/semana", { semana: "2027-W04" })).json();
+    expect(a.plan).toEqual(b.plan);
+  });
+
+  it("RLS: otra usuaria no ve los planes ajenos", async () => {
+    const { data } = await otra.cliente.from("planes").select("*").eq("usuario_id", conSalud.id);
+    expect(data).toEqual([]);
+  });
+
+  it("sin cuestionario no hay plan (422)", async () => {
+    const res = await pedir(otra, "POST", "/plan/semana", {});
+    expect(res.status).toBe(422);
+  });
+
   it("retirar el consentimiento de salud borra los datos de salud", async () => {
     const res = await pedir(conSalud, "DELETE", "/consentimientos/datos-salud");
     expect(res.status).toBe(200);

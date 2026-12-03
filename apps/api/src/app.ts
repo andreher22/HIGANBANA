@@ -6,6 +6,7 @@ import type { Env } from "./env";
 import { consentimientos } from "./routes/consentimientos";
 import { cuestionario } from "./routes/cuestionario";
 import { health } from "./routes/health";
+import { plan } from "./routes/plan";
 import { yo } from "./routes/yo";
 import type { AppEnv } from "./tipos";
 
@@ -33,9 +34,11 @@ export function crearApp(config: Config) {
   app.use("/yo/*", sesion);
   app.use("/consentimientos/*", sesion);
   app.use("/cuestionario/*", sesion);
+  app.use("/plan/*", sesion);
   app.route("/yo", yo);
   app.route("/consentimientos", consentimientos);
   app.route("/cuestionario", cuestionario);
+  app.route("/plan", plan);
 
   app.notFound((c) => c.json({ error: "no_encontrado" }, 404));
   app.onError((err, c) => {
