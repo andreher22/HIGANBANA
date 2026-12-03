@@ -25,3 +25,7 @@ Thumbs.db
 
 # Material que manda Itzel/Andrea antes de integrarlo (no se publica tal cual)
 INFO/
+
+# Playwright
+test-results/
+playwright-report/

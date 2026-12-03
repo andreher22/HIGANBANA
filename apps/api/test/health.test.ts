@@ -6,6 +6,7 @@ const app = crearApp({
   WEB_ORIGIN: "http://localhost:5173",
   SUPABASE_URL: "http://127.0.0.1:54321",
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_prueba",
+  SUPABASE_SECRET_KEY: "sb_secret_prueba",
 });
 
 describe("GET /api/health", () => {
@@ -25,6 +26,7 @@ describe("variables de entorno", () => {
   const completas = {
     SUPABASE_URL: "http://127.0.0.1:54321",
     SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x",
+    SUPABASE_SECRET_KEY: "sb_secret_x",
     WEB_ORIGIN: "http://localhost:5173",
   };
 

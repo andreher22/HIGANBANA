@@ -7,10 +7,11 @@ import { AvisoPrivacidad } from "./features/legal/AvisoPrivacidad";
 import { Consentimiento, SinConsentimientoSalud } from "./features/onboarding/Consentimiento";
 import { Cuestionario } from "./features/onboarding/Cuestionario";
 import { MensajeSeguridad } from "./features/onboarding/ResultadoSeguridad";
-import { useEffect, useState } from "react";
-import type { SemanaPlan } from "@higanbana/shared";
-import { Semana } from "./features/rutinas/Semana";
-import { api } from "./lib/api";
+import { Perfil } from "./features/perfil/Perfil";
+import { Progreso } from "./features/progreso/Progreso";
+import { Hoy } from "./features/rutinas/Hoy";
+import { PaginaSemana } from "./features/rutinas/PaginaSemana";
+import { Sesion } from "./features/rutinas/Sesion";
 import { useSesion } from "./lib/sesion";
 
 export function App() {
@@ -58,23 +59,14 @@ function ZonaPrivada() {
 }
 
 function AppPrincipal() {
-  const { yo, salir } = useSesion();
-  const [plan, setPlan] = useState<SemanaPlan | null>(null);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    api
-      .get<{ plan: SemanaPlan }>("/plan/semana")
-      .then((r) => setPlan(r.plan))
-      .catch(() => setError("No pudimos cargar tu semana."));
-  }, []);
   return (
-    <Pantalla titulo={`¡Hola, ${yo?.perfil?.nombre ?? ""}!`}>
-      <h2>Tu semana</h2>
-      <MensajeError>{error}</MensajeError>
-      {plan ? <Semana plan={plan} /> : !error && <Cargando texto="Armando tu semana…" />}
-      <button className="boton boton--secundario" onClick={() => void salir()}>
-        Salir
-      </button>
-    </Pantalla>
+    <Routes>
+      <Route index element={<Hoy />} />
+      <Route path="sesion" element={<Sesion />} />
+      <Route path="semana" element={<PaginaSemana />} />
+      <Route path="progreso" element={<Progreso />} />
+      <Route path="perfil" element={<Perfil />} />
+      <Route path="*" element={<Navigate to="/app" replace />} />
+    </Routes>
   );
 }

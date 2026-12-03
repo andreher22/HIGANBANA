@@ -17,11 +17,13 @@
     "db:status": "supabase status",
     "test:integracion": "pnpm --filter @higanbana/api test:integracion",
     "env:local": "node scripts/env-local.mjs",
-    "seed:generar": "pnpm --filter @higanbana/shared seed:generar"
+    "seed:generar": "pnpm --filter @higanbana/shared seed:generar",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
     "eslint": "^10.15.0",
     "globals": "^17.15.0",
     "supabase": "^3.5.0",

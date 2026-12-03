@@ -4,3 +4,4 @@ export * from "./cuestionario";
 export * from "./ejercicio";
 export * from "./perfil";
 export * from "./plan";
+export * from "./sesion";
