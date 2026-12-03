@@ -19,6 +19,7 @@ versiones con [SemVer](https://semver.org/lang/es/). Las versiones `0.x` son pre
 - **Seguridad:** límite de escrituras por usuaria en la API, cabeceras seguras y Sentry opcional sin datos de salud.
 - **Identidad de Itzel:** logo del lirio, paleta y tipografía Cascadia Code.
 - Términos de uso y guía del deploy (`docs/deploy.md`).
+- **Ajustes del estudio de entrenamiento:** pregunta de lugar (casa, gym o ambos; gym "próximamente"), más equipo en casa (banda, mancuernas, cuerda), zonas con dolor con sustitución de ejercicios y sin saltos si duele rodilla o tobillo, botón "Me duele" en la sesión (D5), regresión tras dos sesiones bajo el mínimo (P3) y ajuste por sueño acumulado (D2). Migración 0005.
 
 ### Pendiente antes de publicar
 - Completar el aviso de privacidad (responsable, domicilio, correo, regiones) y una revisión legal.

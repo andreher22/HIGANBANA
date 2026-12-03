@@ -1,14 +1,14 @@
-import type { Ejercicio, EquipoCasa, SemanaPlan, SesionPlan } from "@higanbana/shared";
+import type { Ejercicio, EquipoCasa, SemanaPlan, SesionPlan, ZonaDolor } from "@higanbana/shared";
 import { armarBloques } from "./armarBloques";
 import { crearAzar } from "./azar";
 import { dosificar } from "./dosificar";
 import { elegirPlantilla } from "./elegirPlantilla";
-import { contraindicacionesDePerfil, filtrarCatalogo, type Zona } from "./filtrarCatalogo";
+import { contraindicacionesDePerfil, filtrarCatalogo } from "./filtrarCatalogo";
 import { llenarHuecos } from "./llenarHuecos";
 import { puedeGenerarRutina, type ResultadoSeguridad } from "./seguridad";
 import { validarSemana } from "./validarSemana";
 
-export const VERSION_REGLAS = "1.0.0";
+export const VERSION_REGLAS = "1.1.0";
 
 export type EntradaMotor = {
   /** Semilla: id de la usuaria + semana. */
@@ -24,9 +24,13 @@ export type EntradaMotor = {
     equipo: readonly EquipoCasa[];
   };
   catalogo: readonly Ejercicio[];
-  zonasDolor?: readonly Zona[];
+  zonasDolor?: readonly ZonaDolor[];
   /** Ejercicios que ya ganaron subir de variante (progresión doble). */
   subirVariante?: readonly number[];
+  /** Ejercicios que bajan a la variante más fácil (regresión P3). */
+  bajarVariante?: readonly number[];
+  /** Ejercicios con dolor reportado hace poco (D5): no se ofrecen esta semana. */
+  evitar?: readonly number[];
 };
 
 export type SalidaMotor =
@@ -41,18 +45,22 @@ export function generarSemana(e: EntradaMotor): SalidaMotor {
   const p = e.preferencias;
   const azar = crearAzar(`${e.usuarioId}:${e.semana}`);
 
-  // 2. Catálogo filtrado.
+  // 2. Catálogo filtrado. Con dolor de rodilla o tobillo, la etapa de saltos es 0
+  // (estudio, sección 6). v1.0: el catálogo es de casa aunque la usuaria entrene en gym.
+  const sinSaltos = (e.zonasDolor ?? []).some((z) => z === "rodilla" || z === "tobillo");
+  const evitar = new Set(e.evitar ?? []);
   const disponibles = filtrarCatalogo(e.catalogo, {
     lugar: "casa",
     equipo: p.equipo,
-    etapaSaltos: p.etapaSaltos,
+    etapaSaltos: sinSaltos ? 0 : p.etapaSaltos,
     zonasDolor: e.zonasDolor,
     contraindicaciones: contraindicacionesDePerfil(e.seguridad, e.zonasDolor),
-  });
+  }).filter((x) => !evitar.has(x.id));
 
   // 3. Plantilla.
   const plantilla = elegirPlantilla(p.diasPorSemana);
   const subir = new Set(e.subirVariante ?? []);
+  const bajar = new Set(e.bajarVariante ?? []);
   const sesiones: SesionPlan[] = [];
   let indiceFuerza = 0;
 
@@ -64,6 +72,7 @@ export function generarSemana(e: EntradaMotor): SalidaMotor {
         indiceSesion: indiceFuerza++,
         azar,
         subirVariante: subir,
+        bajarVariante: bajar,
       });
       const ejercicios = armarBloques(huecos, p.minutos).map((x) =>
         dosificar(x, { nivel: p.nivel, limitarIntensidad: limitar }),

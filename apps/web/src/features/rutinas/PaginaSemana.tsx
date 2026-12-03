@@ -1,6 +1,6 @@
 import { MarcoApp } from "../../components/MarcoApp";
 import { Cargando, MensajeError } from "../../components/Pantalla";
-import { useHoy } from "./Hoy";
+import { AvisoGym, useHoy } from "./Hoy";
 import { Semana } from "./Semana";
 
 export function PaginaSemana() {
@@ -8,6 +8,7 @@ export function PaginaSemana() {
   return (
     <MarcoApp titulo="Tu semana">
       <h2>Tu semana</h2>
+      <AvisoGym />
       <MensajeError>{error}</MensajeError>
       {datos ? <Semana plan={datos.plan} hoy={datos.dia} /> : !error && <Cargando />}
       <p className="texto-tenue">

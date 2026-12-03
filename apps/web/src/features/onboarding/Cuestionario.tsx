@@ -2,6 +2,8 @@ import {
   CuestionarioSchema,
   type CuestionarioEntrada,
   type EquipoCasa,
+  type Lugar,
+  type ZonaDolor,
 } from "@higanbana/shared";
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
@@ -50,10 +52,28 @@ const ETAPAS_SALTOS = [
   { valor: 3, texto: "Saltos intensos", ayuda: "Ya entrenas con saltos seguido" },
 ] as const;
 
-const EQUIPO: { valor: EquipoCasa; texto: string }[] = [
+export const EQUIPO: { valor: EquipoCasa; texto: string }[] = [
   { valor: "tapete", texto: "Tapete" },
   { valor: "silla", texto: "Silla firme" },
   { valor: "escalon", texto: "Escalón o cajón firme" },
+  { valor: "banda", texto: "Banda elástica" },
+  { valor: "mancuernas", texto: "Mancuernas" },
+  { valor: "cuerda", texto: "Cuerda para saltar" },
+];
+
+// Estudio, sección 6: zonas por las que pregunta la app.
+export const ZONAS: { valor: ZonaDolor; texto: string }[] = [
+  { valor: "rodilla", texto: "Rodilla" },
+  { valor: "espalda_baja", texto: "Espalda baja" },
+  { valor: "hombro", texto: "Hombro" },
+  { valor: "muneca", texto: "Muñeca" },
+  { valor: "tobillo", texto: "Tobillo" },
+];
+
+export const LUGARES: { valor: Lugar; texto: string }[] = [
+  { valor: "casa", texto: "En casa" },
+  { valor: "gym", texto: "En el gym" },
+  { valor: "ambos", texto: "En los dos" },
 ];
 
 const TOTAL_PASOS = 4;
@@ -75,6 +95,8 @@ export function Cuestionario() {
     lesionReciente: null,
     cirugiaUltimoAnio: null,
   });
+  const [zonasDolor, setZonasDolor] = useState<ZonaDolor[]>([]);
+  const [lugar, setLugar] = useState<Lugar>("casa");
   const [objetivo, setObjetivo] = useState<(typeof OBJETIVOS)[number]["valor"] | "">("");
   const [dias, setDias] = useState(3);
   const [minutos, setMinutos] = useState<15 | 30 | 45>(30);
@@ -106,8 +128,8 @@ export function Cuestionario() {
     if (e) return setError(e);
     const datos: CuestionarioEntrada = {
       tu: { nombre: nombre.trim(), fechaNacimiento, ...(sexo ? { sexo } : {}) },
-      seguridad: seguridad as Record<ClaveSeguridad, boolean>,
-      semana: { objetivo: objetivo || "empezar", lugar: "casa", diasPorSemana: dias, minutos, equipo },
+      seguridad: { ...(seguridad as Record<ClaveSeguridad, boolean>), zonasDolor },
+      semana: { objetivo: objetivo || "empezar", lugar, diasPorSemana: dias, minutos, equipo },
       partida: { nivel: nivel ?? 1, etapaSaltos, respira },
     };
     const r = CuestionarioSchema.safeParse(datos);
@@ -206,6 +228,14 @@ export function Cuestionario() {
                 </div>
               </fieldset>
             ))}
+            <fieldset className="campo">
+              <legend>¿Te duele ahora alguna de estas zonas?</legend>
+              <span className="campo__ayuda">
+                Marca solo si hay dolor actual. Quitamos o cambiamos los ejercicios que la cargan.
+                Si no te duele nada, déjalas sin marcar.
+              </span>
+              <Casillas opciones={ZONAS} valores={zonasDolor} alCambiar={setZonasDolor} />
+            </fieldset>
           </>
         )}
 
@@ -218,7 +248,19 @@ export function Cuestionario() {
               onCambio={(v) => setObjetivo(v as typeof objetivo)}
               opciones={[...OBJETIVOS]}
             />
-            <p className="texto-tenue">Por ahora las rutinas son para entrenar en casa.</p>
+            <Opciones
+              titulo="¿Dónde entrenas?"
+              nombre="lugar"
+              valor={lugar}
+              onCambio={(v) => setLugar(v as Lugar)}
+              opciones={LUGARES}
+            />
+            {lugar !== "casa" && (
+              <p className="aviso-ajuste" role="status">
+                Las rutinas de gym llegan pronto. Mientras, te armamos tu semana para hacerla en
+                casa; ya guardamos que también quieres gym.
+              </p>
+            )}
             <Opciones
               titulo="¿Cuántos días a la semana?"
               nombre="dias"
@@ -237,22 +279,7 @@ export function Cuestionario() {
             <fieldset className="campo">
               <legend>¿Qué tienes en casa?</legend>
               <span className="campo__ayuda">Además del piso y una pared. Marca lo que tengas.</span>
-              <div className="opciones">
-                {EQUIPO.map((e) => (
-                  <label key={e.valor} className="opcion">
-                    <input
-                      type="checkbox"
-                      checked={equipo.includes(e.valor)}
-                      onChange={(ev) =>
-                        setEquipo((lista) =>
-                          ev.target.checked ? [...lista, e.valor] : lista.filter((x) => x !== e.valor),
-                        )
-                      }
-                    />
-                    <span>{e.texto}</span>
-                  </label>
-                ))}
-              </div>
+              <Casillas opciones={EQUIPO} valores={equipo} alCambiar={setEquipo} />
             </fieldset>
           </>
         )}
@@ -359,5 +386,36 @@ function Opciones({ titulo, nombre, valor, onCambio, opciones, ayuda, columna }:
         ))}
       </div>
     </fieldset>
+  );
+}
+
+/** Grupo de casillas (varias opciones a la vez). */
+export function Casillas<T extends string>({
+  opciones,
+  valores,
+  alCambiar,
+  deshabilitado,
+}: {
+  opciones: { valor: T; texto: string }[];
+  valores: T[];
+  alCambiar: (v: T[]) => void;
+  deshabilitado?: boolean;
+}) {
+  return (
+    <div className="opciones">
+      {opciones.map((o) => (
+        <label key={o.valor} className="opcion">
+          <input
+            type="checkbox"
+            checked={valores.includes(o.valor)}
+            disabled={deshabilitado}
+            onChange={(ev) =>
+              alCambiar(ev.target.checked ? [...valores, o.valor] : valores.filter((x) => x !== o.valor))
+            }
+          />
+          <span>{o.texto}</span>
+        </label>
+      ))}
+    </div>
   );
 }

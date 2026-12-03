@@ -5,6 +5,7 @@ import {
   fechaLocal,
   IniciarSesionSchema,
   RegistrarSeriesSchema,
+  ReportarDolorSchema,
   semanaISO,
 } from "@higanbana/shared";
 import { Hono } from "hono";
@@ -70,6 +71,27 @@ export const sesiones = new Hono<AppEnv>()
     const ej = (await leerCatalogo(db)).find((e) => e.id === v.datos.ejercicioId);
     const decision = progresar(ej?.dosis.max ?? 12, { reps: v.datos.series.map((s) => s.reps), rirReal: rir });
     return c.json({ guardadas: v.datos.series.length, decision }, 201);
+  })
+  // D5: dolor durante un ejercicio. Se registra; la web ofrece la versión fácil o saltarlo,
+  // y el motor no vuelve a ofrecer ese ejercicio en las próximas 2 semanas.
+  .post("/:id/dolor", async (c) => {
+    const sesionId = Number(c.req.param("id"));
+    if (!Number.isInteger(sesionId)) return c.json({ error: "id_invalido" }, 400);
+    const v = await validarCuerpo(c, ReportarDolorSchema);
+    if (!v.ok) return v.respuesta;
+    const db = c.get("db");
+    const { id } = c.get("usuaria");
+    const sesion = await db.from("sesiones").select("id").eq("id", sesionId).maybeSingle();
+    if (sesion.error) throw sesion.error;
+    if (!sesion.data) return c.json({ error: "sesion_ajena_o_inexistente" }, 403);
+    const { error } = await db.from("dolor_reportado").insert({
+      usuario_id: id,
+      sesion_id: sesionId,
+      ejercicio_id: v.datos.ejercicioId,
+      accion: v.datos.accion,
+    });
+    if (error) throw error;
+    return c.json({ registrado: true }, 201);
   })
   // Marca bloques hechos. Con el bloque A ya cuenta el día.
   .patch("/:id", async (c) => {

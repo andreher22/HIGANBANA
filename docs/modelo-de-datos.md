@@ -287,3 +287,18 @@ Todas 🔴, **apagadas por defecto**, con botón para borrar todo.
 | intervalos | jsonb | Ej. `[{trote: 1, camina: 2}, ...]` |
 
 **RLS:** leer la dueña; escribe la API (valida la regla del 10% con el motor).
+
+## Implementación v1.0 (migraciones 0001 a 0005)
+
+Lo que se creó de verdad difiere un poco del diseño en papel (siguiendo el *Plan técnico fases 2 a 5*):
+
+| Diseño | Implementado | Nota |
+|---|---|---|
+| `seguridad_inicial` | `perfil_seguridad` | Incluye `zonas_dolor` (text[]) en vez de una tabla aparte |
+| `chequeos_diarios` (`como_se_siente`) | `checkins` (`animo` 1 a 5) | Escala del plan técnico |
+| `planes` + `sesiones_plan` + `sesion_ejercicios` | `planes` (`plan` jsonb validado con Zod) | El plan semanal completo en un solo JSON |
+| `sesiones_realizadas` | `sesiones` | `bloques_hechos`: `{A}` ya cuenta como día |
+| `registros_series` | `series_registradas` + `dolor_reportado` | El dolor (D5) en su propia tabla |
+| `perfiles` | `perfiles` + `preferencias` | Las preferencias del cuestionario van aparte |
+
+Todas con RLS: cada usuaria solo lo suyo; `ejercicios`, solo lectura.

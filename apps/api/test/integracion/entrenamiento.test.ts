@@ -113,6 +113,20 @@ describe("sesiones y series", () => {
     expect(res.status).toBe(403);
   });
 
+  it("D5: reporta dolor en un ejercicio de su sesión (y no en la de otra: 403)", async () => {
+    const propio = await pedir(ana, "POST", `/sesiones/${sesionAna}/dolor`, { ejercicioId: ejercicioA, accion: "saltar" });
+    expect(propio.status).toBe(201);
+    const ajeno = await pedir(bea, "POST", `/sesiones/${sesionAna}/dolor`, { ejercicioId: ejercicioA, accion: "saltar" });
+    expect(ajeno.status).toBe(403);
+  });
+
+  it("D5: la semana siguiente ya no incluye el ejercicio con dolor", async () => {
+    const res = await pedir(ana, "POST", "/plan/semana", { semana: "2030-W10" });
+    const { plan } = await res.json();
+    const ids = plan.sesiones.flatMap((s: { ejercicios: { ejercicioId: number }[] }) => s.ejercicios.map((x) => x.ejercicioId));
+    expect(ids).not.toContain(ejercicioA);
+  });
+
   it("tampoco se puede marcar como hecha la sesión de otra usuaria (403)", async () => {
     const res = await pedir(bea, "PATCH", `/sesiones/${sesionAna}`, { bloquesHechos: ["A"] });
     expect(res.status).toBe(403);
@@ -139,6 +153,23 @@ describe("sesiones y series", () => {
 });
 
 describe("preferencias", () => {
+  it("guarda lugar, equipo y zonas con dolor; con dolor de rodilla el plan ya no la carga", async () => {
+    const res = await pedir(bea, "PATCH", "/preferencias", {
+      lugar: "gym",
+      equipo: ["tapete", "banda", "cuerda"],
+      zonasDolor: ["rodilla"],
+    });
+    expect(res.status).toBe(200);
+    const yo = await (await pedir(bea, "GET", "/yo")).json();
+    expect(yo.perfil.lugar).toBe("gym");
+    expect(yo.zonasDolor).toEqual(["rodilla"]);
+    expect(yo.preferencias.equipo).toEqual(["tapete", "banda", "cuerda"]);
+    const { plan } = await (await pedir(bea, "POST", "/plan/semana", { semana: "2030-W11" })).json();
+    const { data } = await bea.cliente.from("ejercicios").select("id, zonas_que_carga");
+    const cargaRodilla = new Set((data ?? []).filter((e) => e.zonas_que_carga.includes("rodilla")).map((e) => Number(e.id)));
+    for (const s of plan.sesiones) for (const x of s.ejercicios) expect(cargaRodilla.has(x.ejercicioId)).toBe(false);
+  });
+
   it("cambiar preferencias responde ok", async () => {
     const res = await pedir(bea, "PATCH", "/preferencias", { minutos: 30 });
     expect(res.status).toBe(200);
@@ -154,7 +185,7 @@ describe("derechos de acceso y cancelación", () => {
     const d = await res.json();
     expect(d.cuenta.id).toBe(ana.id);
     expect(d.perfil.nombre).toBe("ana");
-    for (const t of ["consentimientos", "perfil_seguridad", "preferencias", "checkins", "planes", "sesiones", "series_registradas"]) {
+    for (const t of ["consentimientos", "perfil_seguridad", "preferencias", "checkins", "planes", "sesiones", "series_registradas", "dolor_reportado"]) {
       expect(Array.isArray(d[t])).toBe(true);
       expect(d[t].length).toBeGreaterThan(0);
     }
@@ -164,7 +195,7 @@ describe("derechos de acceso y cancelación", () => {
     const res = await pedir(ana, "DELETE", "/cuenta");
     expect(res.status).toBe(204);
     const admin = clienteAdmin();
-    for (const t of ["perfiles", "consentimientos", "perfil_seguridad", "preferencias", "checkins", "planes", "sesiones", "series_registradas"]) {
+    for (const t of ["perfiles", "consentimientos", "perfil_seguridad", "preferencias", "checkins", "planes", "sesiones", "series_registradas", "dolor_reportado"]) {
       const col = t === "perfiles" ? "id" : "usuario_id";
       const { data } = await admin.from(t).select("*").eq(col, ana.id);
       expect(data, t).toEqual([]);

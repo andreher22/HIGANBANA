@@ -1,5 +1,5 @@
 import { evaluarSeguridad, type ResultadoSeguridad } from "@higanbana/engine";
-import { calcularEdad, type EquipoCasa } from "@higanbana/shared";
+import { calcularEdad, type EquipoCasa, type ZonaDolor } from "@higanbana/shared";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type Preferencias = {
@@ -16,6 +16,8 @@ export type DatosPerfil = {
   perfil: { nombre: string; fechaNacimiento: string; sexo: string | null; lugar: string } | null;
   preferencias: Preferencias | null;
   seguridad: ResultadoSeguridad | null;
+  /** Zonas con dolor actual (dato de salud). */
+  zonasDolor: ZonaDolor[];
 };
 
 /** Perfil, preferencias y resultado del filtro de seguridad de la usuaria. */
@@ -60,5 +62,6 @@ export async function leerPerfil(db: SupabaseClient, id: string): Promise<DatosP
         }
       : null,
     seguridad,
+    zonasDolor: (salud.data?.zonas_dolor ?? []) as ZonaDolor[],
   };
 }

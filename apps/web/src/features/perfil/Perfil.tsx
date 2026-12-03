@@ -5,6 +5,7 @@ import { MensajeError } from "../../components/Pantalla";
 import { api } from "../../lib/api";
 import { useSesion } from "../../lib/sesion";
 import { supabase } from "../../lib/supabase";
+import { Casillas, EQUIPO, LUGARES, ZONAS } from "../onboarding/Cuestionario";
 import "./Perfil.css";
 
 const OBJETIVOS: Record<string, string> = {
@@ -102,6 +103,35 @@ export function Perfil() {
       <section className="tarjeta perfil__seccion">
         <h3>Tu semana</h3>
         <p className="texto-tenue">Objetivo: {OBJETIVOS[pref.objetivo] ?? pref.objetivo}</p>
+        <fieldset className="campo">
+          <legend>Dónde entrenas</legend>
+          <div className="opciones">
+            {LUGARES.map((l) => (
+              <label key={l.valor} className="opcion">
+                <input
+                  type="radio"
+                  name="lugar"
+                  checked={yo.perfil?.lugar === l.valor}
+                  disabled={ocupado}
+                  onChange={() => cambiar({ lugar: l.valor })}
+                />
+                <span>{l.texto}</span>
+              </label>
+            ))}
+          </div>
+          {yo.perfil?.lugar !== "casa" && (
+            <span className="campo__ayuda">Las rutinas de gym llegan pronto; por ahora son de casa.</span>
+          )}
+        </fieldset>
+        <fieldset className="campo">
+          <legend>Qué tienes en casa</legend>
+          <Casillas
+            opciones={EQUIPO}
+            valores={pref.equipo}
+            deshabilitado={ocupado}
+            alCambiar={(v) => cambiar({ equipo: v })}
+          />
+        </fieldset>
         <Selector
           titulo="Días por semana"
           valor={pref.diasPorSemana}
@@ -136,6 +166,21 @@ export function Perfil() {
           </span>
         </label>
       </section>
+
+      {yo.consentimientos.datosSalud && (
+        <section className="tarjeta perfil__seccion">
+          <h3>Zonas con dolor</h3>
+          <p className="texto-tenue">
+            Marca las que te duelen ahora. Quitamos o cambiamos los ejercicios que las cargan.
+          </p>
+          <Casillas
+            opciones={ZONAS}
+            valores={yo.zonasDolor as (typeof ZONAS)[number]["valor"][]}
+            deshabilitado={ocupado}
+            alCambiar={(v) => cambiar({ zonasDolor: v })}
+          />
+        </section>
+      )}
 
       <section className="tarjeta perfil__seccion">
         <h3>Tus datos</h3>

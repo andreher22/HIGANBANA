@@ -11,6 +11,18 @@ type Opciones = {
   azar: () => number;
   /** Ejercicios en los que la usuaria ya ganó subir de variante (progresión doble). */
   subirVariante?: ReadonlySet<number>;
+  /** Ejercicios que deben bajar a la variante más fácil (regresión, estudio P3). */
+  bajarVariante?: ReadonlySet<number>;
+};
+
+/**
+ * Si un patrón se queda sin opciones (por ejemplo, dolor de rodilla quita todas las
+ * sentadillas), se sustituye por otro patrón de la misma zona del cuerpo que no la cargue
+ * (estudio, sección 6: "el motor excluye o sustituye esos ejercicios").
+ */
+const SUSTITUTO: Partial<Record<Patron, Patron>> = {
+  sentadilla: "bisagra",
+  bisagra: "gluteo_medio",
 };
 
 /** Patrones del bloque B: más trabajo de piernas y core. */
@@ -29,11 +41,20 @@ export function llenarHuecos(catalogo: readonly Ejercicio[], o: Opciones): Hueco
 
   const A: Ejercicio[] = [];
   for (const patron of PATRONES_FUERZA) {
-    const candidatos = catalogo.filter(
-      (e) => e.patron === patron && (e.bloque === "A" || e.bloque === "B"),
-    );
+    const deA = (p: Patron) =>
+      catalogo.filter((e) => e.patron === p && !usados.has(e.id) && (e.bloque === "A" || e.bloque === "B"));
+    const cualquiera = (p: Patron) =>
+      catalogo.filter((e) => e.patron === p && !usados.has(e.id) && e.bloque !== "calentamiento");
+    let candidatos = deA(patron);
+    if (!candidatos.length) candidatos = cualquiera(patron);
+    const sustituto = SUSTITUTO[patron];
+    if (!candidatos.length && sustituto) {
+      candidatos = deA(sustituto).length ? deA(sustituto) : cualquiera(sustituto);
+    }
     let elegido = elegirPorNivel(candidatos, o);
-    if (elegido && o.subirVariante?.has(elegido.id)) {
+    if (elegido && o.bajarVariante?.has(elegido.id)) {
+      elegido = varianteMasFacil(elegido, catalogo) ?? elegido;
+    } else if (elegido && o.subirVariante?.has(elegido.id)) {
       elegido = varianteMasDificil(elegido, catalogo) ?? elegido;
     }
     const e = tomar(elegido);
@@ -82,4 +103,14 @@ export function varianteMasDificil(
   return catalogo
     .filter((x) => x.familia === e.familia && x.nivel > e.nivel)
     .sort((a, b) => a.nivel - b.nivel || a.id - b.id)[0];
+}
+
+/** La variante anterior de la misma familia (el nivel más alto por debajo del actual). */
+export function varianteMasFacil(
+  e: Ejercicio,
+  catalogo: readonly Ejercicio[],
+): Ejercicio | undefined {
+  return catalogo
+    .filter((x) => x.familia === e.familia && x.nivel < e.nivel)
+    .sort((a, b) => b.nivel - a.nivel || a.id - b.id)[0];
 }

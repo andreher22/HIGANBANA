@@ -38,6 +38,7 @@ export const cuestionario = new Hono<AppEnv>().post("/", async (c) => {
     condicion_cardiometabolica: seguridad.condicionCardiometabolica,
     lesion_reciente: seguridad.lesionReciente,
     cirugia_ultimo_anio: seguridad.cirugiaUltimoAnio,
+    zonas_dolor: seguridad.zonasDolor,
     actualizado_en: new Date().toISOString(),
   });
   if (salud.error) throw salud.error;

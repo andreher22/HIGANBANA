@@ -3,6 +3,7 @@ import { SemanaPlanSchema, type SemanaPlan } from "@higanbana/shared";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { leerCatalogo } from "../datos/catalogo";
 import { leerPerfil } from "../datos/perfil";
+import { decisionesDeProgresion, ejerciciosConDolorReciente } from "./progresion";
 
 export type ResultadoPlan =
   | { ok: true; id: number; plan: SemanaPlan; avisos: string[] }
@@ -17,7 +18,7 @@ export async function obtenerPlan(
   db: SupabaseClient,
   usuarioId: string,
   semana: string,
-  { regenerar = false, subirVariante = [] as number[] } = {},
+  { regenerar = false } = {},
 ): Promise<ResultadoPlan> {
   if (!regenerar) {
     const guardado = await db
@@ -32,16 +33,28 @@ export async function obtenerPlan(
     }
   }
 
-  const { preferencias, seguridad } = await leerPerfil(db, usuarioId);
+  const { preferencias, seguridad, zonasDolor } = await leerPerfil(db, usuarioId);
   if (!preferencias || !seguridad) return { ok: false, error: "cuestionario_incompleto" };
+
+  // Lo que ya registró la usuaria cambia la semana: progresión doble, regresión (P3)
+  // y ejercicios con dolor reciente (D5).
+  const catalogo = await leerCatalogo(db);
+  const [decisiones, evitar] = await Promise.all([
+    decisionesDeProgresion(db, usuarioId, catalogo),
+    ejerciciosConDolorReciente(db, usuarioId),
+  ]);
+  const con = (d: string) => decisiones.filter((x) => x.decision === d).map((x) => x.ejercicioId);
 
   const salida = generarSemana({
     usuarioId,
     semana,
     seguridad,
     preferencias,
-    catalogo: await leerCatalogo(db),
-    subirVariante,
+    catalogo,
+    zonasDolor,
+    subirVariante: con("subir_variante"),
+    bajarVariante: con("bajar_variante"),
+    evitar,
   });
   if (!salida.ok) return { ok: false, error: "sin_rutina", seguridad: salida.seguridad };
 
