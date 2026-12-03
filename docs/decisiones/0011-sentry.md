@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-11-19
-- **Versión:** (se anota al instalar)
+- **Versión:** @sentry/node y @sentry/react 11.23 (opcionales: solo con DSN)
 
 ## Contexto
 Sin monitoreo, los errores se descubren cuando una usuaria se queja.

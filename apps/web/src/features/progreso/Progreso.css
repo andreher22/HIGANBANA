@@ -1,0 +1,52 @@
+.progreso__cifras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.progreso__cifra {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0.25rem;
+}
+
+.progreso__numero {
+  font-family: var(--font-marca);
+  font-weight: 700;
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--color-brand-text);
+}
+
+.progreso__semanas {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.progreso__semanas li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 3.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.progreso__barra {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.progreso__barra span {
+  height: 0.75rem;
+  border-radius: 3px;
+  background: var(--color-border);
+}
+
+.progreso__barra span[data-lleno="true"] {
+  background: var(--color-progress-text);
+}

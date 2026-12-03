@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-11-19
-- **Versión:** (se anota al instalar)
+- **Versión:** React 19.3 · Vite 8.4 · React Router 8.5 · Cascadia Code (@fontsource 5.3)
 
 ## Contexto
 Se necesita una web responsive (mobile-first), que se usa sobre todo desde el celular.

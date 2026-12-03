@@ -1,0 +1,29 @@
+.perfil__correo {
+  margin-top: -0.75rem;
+}
+
+.perfil__seccion {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.perfil__seccion h3,
+.perfil__seccion p {
+  margin: 0;
+}
+
+.perfil__peligro {
+  border-color: var(--color-brand-text);
+}
+
+.perfil__confirmar {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--radio-sm);
+  background: var(--color-surface-2);
+}
+
+.perfil__confirmar p {
+  margin: 0;
+}

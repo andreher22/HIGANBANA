@@ -65,3 +65,18 @@ propuesta por validar. Cuando una ficha se valide, se le quita la ✱.
 
 Las 20 fichas están en [fichas-01-20.md](fichas-01-20.md).
 El módulo de hipopresivos ("Respira") se documenta aparte cuando se implemente.
+
+## Catálogo en la app
+
+Las fichas se cargan en la app desde
+[`packages/shared/src/catalogo/ejercicios.json`](../../packages/shared/src/catalogo/ejercicios.json):
+el mismo texto de estas fichas (sin las ✱) más los códigos que usa el motor (patrón, equipo
+obligatorio, zonas que carga, contraindicaciones e impacto). Todas van con
+`"estado": "borrador"` hasta que Andrea las valide; la app muestra la etiqueta "Borrador".
+
+Si cambias una ficha:
+1. Cambia el texto aquí y en `ejercicios.json`.
+2. Corre `pnpm seed:generar` (actualiza `supabase/seed.sql`).
+3. `pnpm test` revisa que el JSON sea válido y que el seed esté al día.
+
+Para quitar "borrador" a una ficha validada: `"estado": "validada"` en el JSON.

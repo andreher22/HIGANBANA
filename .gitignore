@@ -22,3 +22,10 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 .idea/
+
+# Material que manda Itzel/Andrea antes de integrarlo (no se publica tal cual)
+INFO/
+
+# Playwright
+test-results/
+playwright-report/

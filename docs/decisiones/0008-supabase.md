@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-11-19
-- **Versión:** (se anota al instalar)
+- **Versión:** Supabase CLI 3.5 · Postgres 17 en local
 
 ## Contexto
 Habrá datos de salud sensibles. En CineExplorer el JWT tenía un secreto de respaldo en el código y el token vivía en localStorage.
