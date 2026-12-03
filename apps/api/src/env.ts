@@ -5,6 +5,8 @@ import { z } from "zod";
 export const EnvSchema = z.object({
   SUPABASE_URL: z.url(),
   SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
+  // Solo para borrar cuentas (derecho de cancelación). Nunca llega a la web.
+  SUPABASE_SECRET_KEY: z.string().min(1),
   // Orígenes de la web separados por coma (CORS). Ej.: http://localhost:5173
   WEB_ORIGIN: z.string().min(1),
   SENTRY_DSN: z.url().optional(),

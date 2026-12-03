@@ -1,13 +1,14 @@
 import { VERSION_AVISO } from "@higanbana/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { crearApp } from "../../src/app";
-import { borrarUsuaria, CLAVE_PUBLICA, crearUsuaria, URL_SUPABASE, type UsuariaPrueba } from "./ayuda";
+import { borrarUsuaria, CLAVE_PUBLICA, CLAVE_SECRETA, crearUsuaria, URL_SUPABASE, type UsuariaPrueba } from "./ayuda";
 
 // Fase 2: consentimiento, cuestionario y prueba S5 contra Supabase local.
 const app = crearApp({
   WEB_ORIGIN: "http://localhost:5173",
   SUPABASE_URL: URL_SUPABASE(),
   SUPABASE_PUBLISHABLE_KEY: CLAVE_PUBLICA(),
+  SUPABASE_SECRET_KEY: CLAVE_SECRETA(),
 });
 
 const cuestionario = {
