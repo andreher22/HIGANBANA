@@ -1,5 +1,6 @@
 import { fechaLocal, PreferenciasSchema, semanaISO } from "@higanbana/shared";
 import { Hono } from "hono";
+import { leerConsentimientos } from "../datos/consentimientos";
 import { obtenerPlan } from "../servicios/plan";
 import type { AppEnv } from "../tipos";
 import { validarCuerpo } from "../validar";
@@ -20,13 +21,30 @@ export const preferencias = new Hono<AppEnv>().patch("/", async (c) => {
   if (!v.ok) return v.respuesta;
   const db = c.get("db");
   const { id } = c.get("usuaria");
+  const { lugar, zonasDolor, ...resto } = v.datos;
   const cambios: Record<string, unknown> = { actualizado_en: new Date().toISOString() };
-  for (const [k, valor] of Object.entries(v.datos)) {
+  for (const [k, valor] of Object.entries(resto)) {
     if (valor !== undefined && columnas[k]) cambios[columnas[k]] = valor;
   }
   const { data, error } = await db.from("preferencias").update(cambios).eq("usuario_id", id).select("usuario_id");
   if (error) throw error;
   if (!data?.length) return c.json({ error: "cuestionario_incompleto" }, 422);
+
+  if (lugar) {
+    const r = await db.from("perfiles").update({ lugar }).eq("id", id);
+    if (r.error) throw r.error;
+  }
+  // Zonas con dolor = dato de salud: solo con consentimiento vigente (S5).
+  if (zonasDolor) {
+    if (!(await leerConsentimientos(db, id)).datosSalud) {
+      return c.json({ error: "sin_consentimiento_salud" }, 403);
+    }
+    const r = await db
+      .from("perfil_seguridad")
+      .update({ zonas_dolor: zonasDolor, actualizado_en: new Date().toISOString() })
+      .eq("usuario_id", id);
+    if (r.error) throw r.error;
+  }
 
   const semana = semanaISO(fechaLocal());
   const actual = await db.from("planes").select("id").eq("usuario_id", id).eq("semana", semana).maybeSingle();

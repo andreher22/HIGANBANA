@@ -7,8 +7,17 @@ const fechaISO = z.iso.date({ error: "Escribe una fecha válida (AAAA-MM-DD)" })
 
 export const SexoSchema = z.enum(["mujer", "hombre", "prefiero_no_decir"]);
 export const ObjetivoSchema = z.enum(["empezar", "fuerza", "resistencia", "bienestar"]);
-export const EquipoCasaSchema = z.enum(["tapete", "silla", "escalon"]);
+// Equipo en casa además del piso y la pared (estudio, sección 7, parte 2)
+export const EquipoCasaSchema = z.enum(["tapete", "silla", "escalon", "banda", "mancuernas", "cuerda"]);
 export type EquipoCasa = z.infer<typeof EquipoCasaSchema>;
+
+/** Dónde entrena. v1.0: las rutinas son de casa; gym llega después (se guarda la preferencia). */
+export const LugarSchema = z.enum(["casa", "gym", "ambos"]);
+export type Lugar = z.infer<typeof LugarSchema>;
+
+/** Zonas con dolor actual (estudio, sección 6: rodilla, espalda baja, hombro, muñeca y tobillo). */
+export const ZonaDolorSchema = z.enum(["rodilla", "espalda_baja", "hombro", "muneca", "tobillo"]);
+export type ZonaDolor = z.infer<typeof ZonaDolorSchema>;
 
 /** Paso 1 · Tú */
 export const PasoTuSchema = z.object({
@@ -24,12 +33,14 @@ export const PasoSeguridadSchema = z.object({
   condicionCardiometabolica: z.boolean(),
   lesionReciente: z.boolean(),
   cirugiaUltimoAnio: z.boolean(),
+  // Dato de salud: se guarda junto con las respuestas de seguridad
+  zonasDolor: z.array(ZonaDolorSchema).default([]),
 });
 
 /** Paso 3 · Tu semana (v1.0: solo casa) */
 export const PasoSemanaSchema = z.object({
   objetivo: ObjetivoSchema,
-  lugar: z.literal("casa"),
+  lugar: LugarSchema,
   diasPorSemana: z.number().int().min(2).max(5),
   minutos: z.union([z.literal(15), z.literal(30), z.literal(45)]),
   equipo: z.array(EquipoCasaSchema).default([]),
@@ -57,7 +68,7 @@ export type Cuestionario = z.infer<typeof CuestionarioSchema>;
 export type CuestionarioEntrada = z.input<typeof CuestionarioSchema>;
 
 /** Preferencias editables desde Perfil (PATCH /api/preferencias). */
-export const PreferenciasSchema = PasoSemanaSchema.omit({ lugar: true })
-  .extend(PasoPartidaSchema.shape)
+export const PreferenciasSchema = PasoSemanaSchema.extend(PasoPartidaSchema.shape)
+  .extend({ zonasDolor: z.array(ZonaDolorSchema) })
   .partial();
 export type PreferenciasCambio = z.infer<typeof PreferenciasSchema>;

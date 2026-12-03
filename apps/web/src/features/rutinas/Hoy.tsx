@@ -64,6 +64,7 @@ export function Hoy() {
         </p>
         <h2>Hola, {yo?.perfil?.nombre}</h2>
       </section>
+      <AvisoGym />
 
       {!sesion ? (
         <div className="tarjeta">
@@ -87,6 +88,14 @@ export function Hoy() {
         <>
           {!checkin && !hechoA && <Checkin alGuardar={cargar} />}
 
+          {datos.suenoAcumulado && (
+            <p className="aviso-ajuste" role="status">
+              Llevas tres noches seguidas durmiendo menos de 6 horas, así que hoy va una serie
+              menos por ejercicio. Un consejo: intenta acostarte y levantarte a la misma hora, y
+              deja el celular un rato antes de dormir. Si el sueño sigue mal varias semanas,
+              conviene consultar a un profesional de la salud.
+            </p>
+          )}
           {ajuste?.tipo === "solo_bloque_a" && (
             <p className="aviso-ajuste" role="status">
               {MENSAJE_AJUSTE[ajuste.motivo]} Entrenar suave también suma.
@@ -138,5 +147,16 @@ export function Hoy() {
         profesional de la salud.
       </p>
     </MarcoApp>
+  );
+}
+
+/** v1.0: las rutinas son de casa. Si eligió gym, se le avisa. */
+export function AvisoGym() {
+  const { yo } = useSesion();
+  if (!yo?.perfil || yo.perfil.lugar === "casa") return null;
+  return (
+    <p className="aviso-ajuste">
+      Las rutinas de gym llegan pronto. Por ahora tu semana es para hacerla en casa.
+    </p>
   );
 }

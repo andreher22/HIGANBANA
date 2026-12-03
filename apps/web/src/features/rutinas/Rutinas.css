@@ -234,3 +234,7 @@
   text-align: center;
   gap: 0.75rem;
 }
+
+.sesion__dolor {
+  border-color: var(--color-brand-text);
+}

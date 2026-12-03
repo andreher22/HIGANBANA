@@ -31,3 +31,10 @@ export const ActualizarSesionSchema = z.object({
   terminada: z.boolean().optional(),
 });
 export type ActualizarSesion = z.infer<typeof ActualizarSesionSchema>;
+
+/** D5: la usuaria marca dolor durante un ejercicio; se ofrece una alternativa y se registra. */
+export const ReportarDolorSchema = z.object({
+  ejercicioId: z.number().int().positive(),
+  accion: z.enum(["version_facil", "saltar"]),
+});
+export type ReportarDolor = z.infer<typeof ReportarDolorSchema>;

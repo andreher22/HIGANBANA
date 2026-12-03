@@ -10,6 +10,7 @@ const TABLAS_PROPIAS = [
   ["planes", "usuario_id"],
   ["sesiones", "usuario_id"],
   ["series_registradas", "usuario_id"],
+  ["dolor_reportado", "usuario_id"],
 ] as const;
 
 export type ConfigCuenta = { SUPABASE_URL: string; SUPABASE_SECRET_KEY: string };

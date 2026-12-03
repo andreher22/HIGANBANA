@@ -37,9 +37,19 @@ Un proyecto **separado** del de pruebas.
      (`https://*-<tu-usuario>.vercel.app/**`).
 4. *Authentication → Providers → Email*: confirmación de correo **activada** y contraseña de 8 o
    más caracteres (igual que en local).
-5. **Correos:** el servidor de correo incluido en Supabase tiene un límite muy bajo por hora y
-   es solo para pruebas. Antes de abrir a usuarias reales, configura un SMTP propio
-   (*Authentication → SMTP*). Revisa el plan gratuito del proveedor que elijas.
+5. **Correos (SMTP propio).** El servidor de correo que trae Supabase es solo para pruebas:
+   según su documentación, solo entrega a correos del equipo del proyecto y con un límite muy
+   bajo por hora. Revisa la página *Auth → SMTP* de la documentación de Supabase el día que lo
+   configures. Para que tus testers puedan confirmar su cuenta necesitas uno propio. Dos
+   caminos:
+   - **Para la beta, sin dominio:** una cuenta de Gmail con verificación en dos pasos y una
+     "contraseña de aplicación". En Supabase: *Authentication → Emails → SMTP Settings* con
+     host `smtp.gmail.com`, puerto `587`, usuario = el correo y contraseña = la de
+     aplicación. Gmail tiene un límite diario de envíos; para una beta alcanza.
+   - **Para el lanzamiento público:** un dominio propio y un proveedor de correo
+     transaccional (por ejemplo Resend o Brevo, que tienen plan gratuito). Revisa sus límites
+     y precios el día que lo contrates.
+   - Cambia también el texto de los correos (*Email Templates*) a español.
 6. *Advisors → Security Advisor*: debe salir **sin tablas sin RLS**.
 7. Activa las **alertas de uso** del proyecto.
 
@@ -97,6 +107,12 @@ Un proyecto **separado** del de pruebas.
 - [ ] Etiqueta `v1.0.0` en GitHub con su línea en `CHANGELOG.md`.
 
 ## Pendientes conocidos (no bloquean el deploy)
+
+- **Gym:** el cuestionario ya pregunta casa, gym o ambos y lo guarda; las rutinas siguen
+  siendo de casa con el aviso "las rutinas de gym llegan pronto". Falta escribir las fichas
+  de gym (backlog, prioridad B).
+- **P3 (regresión):** se tomó "no llegar al mínimo" como "alguna serie por debajo del
+  mínimo" en las dos últimas sesiones. ✱ Por validar.
 
 - **Fichas:** las 20 están en borrador (✱ por validar). Las 2 de hipopresivos (módulo Respira)
   no están escritas porque no hay fuente con la técnica: el motor ya soporta Respira y lo

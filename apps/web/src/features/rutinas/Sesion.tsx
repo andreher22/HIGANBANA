@@ -127,7 +127,16 @@ function Entrenar({
         ? ""
         : `Sin conexión: ${cuantosPendientes()} ejercicio(s) se guardarán cuando vuelva la señal.`,
     );
-    const nuevos = [...new Set([...hechos, p.ejercicioId])];
+    await avanzar(p.ejercicioId);
+  }
+
+  // D5: saltar por dolor cuenta como hecho para el bloque (no se castiga cuidarse).
+  async function alSaltarPorDolor(ejercicioId: number) {
+    await avanzar(ejercicioId);
+  }
+
+  async function avanzar(ejercicioId: number) {
+    const nuevos = [...new Set([...hechos, ejercicioId])];
     setHechos(nuevos);
     localStorage.setItem(claveHechos, JSON.stringify(nuevos));
     const todos = nuevos.length >= ordenados.length;
@@ -179,7 +188,13 @@ function Entrenar({
       )}
       <MensajeError>{aviso}</MensajeError>
       {actual && (
-        <TarjetaEjercicio key={actual.ejercicioId} x={actual} alTerminar={alTerminarEjercicio} />
+        <TarjetaEjercicio
+          key={actual.ejercicioId}
+          x={actual}
+          sesionId={registro.id}
+          alTerminar={alTerminarEjercicio}
+          alSaltar={alSaltarPorDolor}
+        />
       )}
       {hechoA && (
         <button className="boton boton--secundario" onClick={() => void marcarBloques(hechos, true)}>
@@ -192,10 +207,14 @@ function Entrenar({
 
 function TarjetaEjercicio({
   x,
+  sesionId,
   alTerminar,
+  alSaltar,
 }: {
   x: EjercicioPlan;
+  sesionId: number;
   alTerminar: (p: Omit<Pendiente, "sesionId">) => Promise<void>;
+  alSaltar: (ejercicioId: number) => Promise<void>;
 }) {
   const e = ejercicio(x.ejercicioId);
   const [reps, setReps] = useState<number[]>(() => Array.from({ length: x.series }, () => x.repsMax));
@@ -203,7 +222,15 @@ function TarjetaEjercicio({
   const [verFicha, setVerFicha] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
+  const [dolor, setDolor] = useState<"pregunta" | "version_facil" | null>(null);
   const unidad = x.unidad === "segundos" ? "segundos" : "repeticiones";
+
+  async function reportarDolor(accion: "version_facil" | "saltar") {
+    // Se intenta registrar; si falla la red, no bloquea a la usuaria.
+    await api.post(`/sesiones/${sesionId}/dolor`, { ejercicioId: x.ejercicioId, accion }).catch(() => {});
+    if (accion === "saltar") await alSaltar(x.ejercicioId);
+    else setDolor("version_facil");
+  }
 
   if (!e) return null;
 
@@ -234,6 +261,40 @@ function TarjetaEjercicio({
         {verFicha ? "Ocultar cómo se hace" : "Ver cómo se hace"}
       </button>
       {verFicha && <Ficha e={e} />}
+
+      {dolor === null && (
+        <button className="boton boton--secundario sesion__dolor" onClick={() => setDolor("pregunta")}>
+          Me duele
+        </button>
+      )}
+      {dolor === "pregunta" && (
+        <div className="perfil__confirmar" role="alertdialog" aria-labelledby={`dolor-${x.ejercicioId}`}>
+          <p id={`dolor-${x.ejercicioId}`}>
+            <strong>Para este ejercicio.</strong> Las agujetas son normales; el dolor punzante o en
+            una articulación no. Si el dolor es fuerte o no se va, consulta a un profesional de la
+            salud.
+          </p>
+          <div className="acciones">
+            {e.ficha.masFacil && (
+              <button className="boton boton--progreso" onClick={() => void reportarDolor("version_facil")}>
+                Probar la versión más fácil
+              </button>
+            )}
+            <button className="boton" onClick={() => void reportarDolor("saltar")}>
+              Saltar este ejercicio
+            </button>
+            <button className="boton boton--secundario" onClick={() => setDolor(null)}>
+              Fue una falsa alarma
+            </button>
+          </div>
+        </div>
+      )}
+      {dolor === "version_facil" && (
+        <p className="aviso-ajuste" role="status">
+          Versión más fácil: <strong>{e.ficha.masFacil}</strong>. Si vuelve a doler, salta el
+          ejercicio. No te lo propondremos en las próximas 2 semanas.
+        </p>
+      )}
 
       <fieldset className="campo">
         <legend>¿Cuántas {unidad} hiciste?</legend>

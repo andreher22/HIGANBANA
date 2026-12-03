@@ -19,4 +19,5 @@ export type Yo = {
   preferencias: (Omit<PasoSemana, "lugar"> & PasoPartida) | null;
   cuestionarioCompleto: boolean;
   seguridad: ResultadoSeguridad | null;
+  zonasDolor: string[];
 };
