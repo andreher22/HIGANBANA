@@ -52,3 +52,8 @@
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
 }
+
+.inicio__acciones {
+  width: 100%;
+  max-width: 28rem;
+}

@@ -1,0 +1,32 @@
+.legal {
+  overflow-wrap: anywhere;
+}
+
+.legal h2 {
+  font-size: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.legal h3 {
+  font-size: 1.05rem;
+}
+
+.legal table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.legal th,
+.legal td {
+  border: 1px solid var(--color-border);
+  padding: 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.legal th {
+  background: var(--color-surface);
+}
