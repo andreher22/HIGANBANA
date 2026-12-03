@@ -33,9 +33,10 @@ export type EntradaMotor = {
   evitar?: readonly number[];
 };
 
+// Mismas propiedades en las dos ramas para que el tipo funcione con y sin modo estricto.
 export type SalidaMotor =
-  | { ok: true; plan: SemanaPlan; avisos: string[] }
-  | { ok: false; seguridad: ResultadoSeguridad };
+  | { ok: true; plan: SemanaPlan; avisos: string[]; seguridad?: never }
+  | { ok: false; seguridad: ResultadoSeguridad; plan?: never; avisos?: never };
 
 /** El motor completo: perfil → semana de sesiones. TypeScript puro, sin base de datos. */
 export function generarSemana(e: EntradaMotor): SalidaMotor {
