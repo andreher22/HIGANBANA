@@ -10,6 +10,7 @@ import { useNavigate } from "react-router";
 import { MensajeError, Pantalla } from "../../components/Pantalla";
 import { api, ErrorApi } from "../../lib/api";
 import { useSesion } from "../../lib/sesion";
+import type { Yo } from "../../lib/tipos";
 
 type SiNo = boolean | null;
 
@@ -78,16 +79,26 @@ export const LUGARES: { valor: Lugar; texto: string }[] = [
 
 const TOTAL_PASOS = 4;
 
-export function Cuestionario() {
+type Props = {
+  /** Si viene, el cuestionario se abre con estos datos (para cambiar respuestas). */
+  inicial?: Yo | null;
+  /** Para volver sin guardar cuando se están cambiando respuestas. */
+  alCancelar?: () => void;
+};
+
+export function Cuestionario({ inicial, alCancelar }: Props = {}) {
   const navegar = useNavigate();
   const { recargarYo } = useSesion();
   const [paso, setPaso] = useState(1);
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
 
-  const [nombre, setNombre] = useState("");
-  const [fechaNacimiento, setFechaNacimiento] = useState("");
-  const [sexo, setSexo] = useState<"mujer" | "hombre" | "prefiero_no_decir" | "">("");
+  const p = inicial?.preferencias;
+  const [nombre, setNombre] = useState(inicial?.perfil?.nombre ?? "");
+  const [fechaNacimiento, setFechaNacimiento] = useState(inicial?.perfil?.fechaNacimiento ?? "");
+  const [sexo, setSexo] = useState<"mujer" | "hombre" | "prefiero_no_decir" | "">(
+    (inicial?.perfil?.sexo as "mujer" | "hombre" | "prefiero_no_decir" | null) ?? "",
+  );
   const [seguridad, setSeguridad] = useState<Record<ClaveSeguridad, SiNo>>({
     condicionCardiometabolica: null,
     sintomasConEsfuerzo: null,
@@ -95,15 +106,17 @@ export function Cuestionario() {
     lesionReciente: null,
     cirugiaUltimoAnio: null,
   });
-  const [zonasDolor, setZonasDolor] = useState<ZonaDolor[]>([]);
-  const [lugar, setLugar] = useState<Lugar>("casa");
-  const [objetivo, setObjetivo] = useState<(typeof OBJETIVOS)[number]["valor"] | "">("");
-  const [dias, setDias] = useState(3);
-  const [minutos, setMinutos] = useState<15 | 30 | 45>(30);
-  const [equipo, setEquipo] = useState<EquipoCasa[]>(["tapete"]);
-  const [nivel, setNivel] = useState<number | null>(null);
-  const [etapaSaltos, setEtapaSaltos] = useState(0);
-  const [respira, setRespira] = useState(false);
+  const [zonasDolor, setZonasDolor] = useState<ZonaDolor[]>((inicial?.zonasDolor ?? []) as ZonaDolor[]);
+  const [lugar, setLugar] = useState<Lugar>((inicial?.perfil?.lugar as Lugar | undefined) ?? "casa");
+  const [objetivo, setObjetivo] = useState<(typeof OBJETIVOS)[number]["valor"] | "">(
+    (p?.objetivo as (typeof OBJETIVOS)[number]["valor"] | undefined) ?? "",
+  );
+  const [dias, setDias] = useState(p?.diasPorSemana ?? 3);
+  const [minutos, setMinutos] = useState<15 | 30 | 45>(p?.minutos ?? 30);
+  const [equipo, setEquipo] = useState<EquipoCasa[]>(p?.equipo ?? ["tapete"]);
+  const [nivel, setNivel] = useState<number | null>(p?.nivel ?? null);
+  const [etapaSaltos, setEtapaSaltos] = useState(p?.etapaSaltos ?? 0);
+  const [respira, setRespira] = useState(p?.respira ?? false);
 
   function validarPaso(): string {
     if (paso === 1) {
@@ -138,6 +151,7 @@ export function Cuestionario() {
     try {
       await api.post("/cuestionario", r.data);
       await recargarYo();
+      alCancelar?.();
       navegar("/app");
     } catch (err) {
       if (err instanceof ErrorApi && err.codigo === "menor_de_edad") {
@@ -330,6 +344,11 @@ export function Cuestionario() {
         <MensajeError>{error}</MensajeError>
 
         <div className="acciones">
+          {paso === 1 && alCancelar && (
+            <button type="button" className="boton boton--secundario" onClick={alCancelar}>
+              Cancelar
+            </button>
+          )}
           {paso > 1 && (
             <button
               type="button"

@@ -102,3 +102,44 @@ test("una persona menor de 18 no puede usar la app", async ({ page }) => {
   await page.getByRole("button", { name: "Terminar" }).click();
   await expect(page.getByRole("heading", { name: "Solo para mayores de 18" })).toBeVisible();
 });
+
+test("quien marcó síntomas al esfuerzo puede corregir sus respuestas", async ({ page }) => {
+  const correo = `e2e-sintomas-${Date.now()}@higanbana.test`;
+  await page.goto("/registro");
+  await page.getByLabel("Correo").fill(correo);
+  await page.getByLabel("Contraseña").fill("ClaveSegura123");
+  await page.getByRole("checkbox", { name: "Tengo 18 años o más." }).check();
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await expect(page).toHaveURL(/revisa-tu-correo/, { timeout: 30_000 });
+  await page.goto(await enlaceDeConfirmacion(correo));
+  await page.getByRole("checkbox", { name: /Leí y acepto/ }).check();
+  await page.getByRole("checkbox", { name: /consentimiento expreso/ }).check();
+  await page.getByRole("button", { name: "Continuar" }).click();
+
+  // Primera vez: "Sí" a síntomas con esfuerzo
+  await page.getByLabel("¿Cómo te llamas?").fill("Itza");
+  await page.getByLabel("Fecha de nacimiento").fill("1998-03-02");
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  for (const pregunta of await page.locator("fieldset.pregunta-si-no").all()) {
+    const sintomas = (await pregunta.textContent())?.includes("dolor en el pecho");
+    await pregunta.getByRole("radio", { name: sintomas ? "Sí" : "No", exact: true }).check();
+  }
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await page.getByRole("radio", { name: "Empezar a moverme" }).check();
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await page.getByRole("radio", { name: /Nunca he entrenado/ }).check();
+  await page.getByRole("button", { name: "Terminar" }).click();
+  await expect(page.getByRole("heading", { name: "Antes de empezar, consulta" })).toBeVisible();
+
+  // Corrige: el nombre ya viene lleno; la seguridad se vuelve a contestar
+  await page.getByRole("button", { name: "Cambiar mis respuestas" }).click();
+  await expect(page.getByLabel("¿Cómo te llamas?")).toHaveValue("Itza");
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  for (const pregunta of await page.locator("fieldset.pregunta-si-no").all()) {
+    await pregunta.getByRole("radio", { name: "No", exact: true }).check();
+  }
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await page.getByRole("button", { name: "Terminar" }).click();
+  await expect(page.getByText("Hola, Itza")).toBeVisible();
+});
