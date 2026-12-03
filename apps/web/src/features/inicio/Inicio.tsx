@@ -42,7 +42,8 @@ export function Inicio() {
           Higanbana da orientación general y no sustituye a un profesional de la salud.
         </p>
         <p className="texto-tenue">
-          <Link to="/aviso-de-privacidad">Aviso de privacidad</Link>
+          <Link to="/aviso-de-privacidad">Aviso de privacidad</Link> ·{" "}
+          <Link to="/terminos">Términos de uso</Link>
         </p>
       </section>
     </main>

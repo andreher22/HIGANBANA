@@ -4,7 +4,15 @@ Free, mobile-first fitness web app for beginners training at home or at the gym.
 
 App fitness gratuita para principiantes. Rutinas por bloques ABCD: si solo tienes 15 minutos, haces el bloque A y el día cuenta.
 
-> **En desarrollo** · Ver [CHANGELOG](CHANGELOG.md).
+> **v1.0.0 en preparación** · Ver [CHANGELOG](CHANGELOG.md) y la [guía del deploy](docs/deploy.md).
+
+## Qué hace
+
+1. Te registras (18+), aceptas el aviso y das tu consentimiento para datos de salud.
+2. Contestas un cuestionario de 4 pasos: tú, seguridad, tu semana y tu punto de partida.
+3. El motor de reglas arma tu semana en casa por bloques: **A** (indispensable, unos 15 min), **B** y **C**.
+4. Cada día haces un check-in de sueño y ánimo; si dormiste poco, la sesión se recorta y el bloque A se queda.
+5. Entrenas ficha por ficha, registras tus repeticiones y ves tu progreso sin báscula.
 
 ## Stack
 
@@ -22,8 +30,9 @@ higanbana/
 │   ├── shared/       Esquemas Zod y tipos que usan la web, la API y el motor
 │   └── engine/       Motor de reglas en TypeScript puro (seguridad, rutina, ajustes, progresión)
 ├── supabase/
-│   ├── migrations/   SQL de tablas y políticas RLS, en orden
-│   └── seed.sql      Catálogo de ejercicios
+│   ├── migrations/   SQL de tablas y políticas RLS, en orden (0001 a 0004)
+│   └── seed.sql      Catálogo de ejercicios (generado: pnpm seed:generar)
+├── e2e/              Pruebas de Playwright
 ├── scripts/          Utilidades de desarrollo (env:local)
 └── docs/             Requisitos, modelo de datos, decisiones, fichas, aviso de privacidad
 ```
@@ -64,14 +73,32 @@ pnpm lint               # ESLint
 pnpm typecheck          # TypeScript en todos los paquetes
 pnpm test               # Vitest: motor, esquemas y API (sin base de datos)
 pnpm test:integracion   # RLS y API contra Supabase local (requiere pnpm db:start)
+pnpm test:e2e           # Playwright: flujo completo en un celular simulado
 ```
 
+> En computadoras lentas, `pnpm db:reset` puede terminar con un aviso de *health check* de
+> Storage aunque las migraciones sí se aplicaron. La app no usa Storage.
+
 El CI de GitHub Actions corre lint, tipos, pruebas y build en cada Pull Request.
+
+## Motor de reglas
+
+```mermaid
+flowchart LR
+  P[Perfil y preferencias] --> S{evaluarSeguridad}
+  S -- bloqueado / consultar / embarazo --> X[Sin rutina automática]
+  S -- ok / limitar --> F[filtrarCatalogo]
+  F --> T[elegirPlantilla] --> H[llenarHuecos] --> B[armarBloques] --> D[dosificar] --> V[validarSemana]
+  V --> W[(Semana guardada)]
+  W --> A[ajustarDia con el check-in] --> Ses[Sesión de hoy]
+  Ses --> G[progresar] --> W
+```
 
 ## Documentación
 
 | Documento | Qué tiene |
 |---|---|
+| [Guía del deploy](docs/deploy.md) | Checklist para publicar la v1.0.0 |
 | [Requisitos](docs/REQUISITOS.md) | Qué hace la app, prioridades ABCD y decisiones |
 | [Modelo de datos](docs/modelo-de-datos.md) | Tablas, datos sensibles y políticas RLS |
 | [Decisiones técnicas](docs/decisiones/README.md) | Por qué elegimos cada tecnología |

@@ -30,7 +30,8 @@ export function Registro() {
   return (
     <Pantalla titulo="Crea tu cuenta" volver="/">
       <p className="texto-tenue">
-        Antes de registrarte, lee el <Link to="/aviso-de-privacidad">aviso de privacidad</Link>.
+        Antes de registrarte, lee el <Link to="/aviso-de-privacidad">aviso de privacidad</Link> y
+        los <Link to="/terminos">términos de uso</Link>.
       </p>
       <form className="formulario" onSubmit={enviar} noValidate>
         <div className="campo">
