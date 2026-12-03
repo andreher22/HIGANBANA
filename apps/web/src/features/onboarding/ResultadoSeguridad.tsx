@@ -1,10 +1,27 @@
+import { useState } from "react";
 import { Pantalla } from "../../components/Pantalla";
 import { useSesion } from "../../lib/sesion";
 import type { ResultadoSeguridad } from "../../lib/tipos";
+import { Cuestionario } from "./Cuestionario";
 
 /** Qué ve la usuaria cuando el filtro de seguridad no permite una rutina automática. */
 export function MensajeSeguridad({ resultado }: { resultado: ResultadoSeguridad }) {
-  const { salir } = useSesion();
+  const { salir, yo } = useSesion();
+  const [cambiando, setCambiando] = useState(false);
+
+  if (cambiando) return <Cuestionario inicial={yo} alCancelar={() => setCambiando(false)} />;
+
+  const acciones = (
+    <div className="acciones">
+      <button className="boton boton--secundario" onClick={() => setCambiando(true)}>
+        Cambiar mis respuestas
+      </button>
+      <button className="boton boton--secundario" onClick={() => void salir()}>
+        Salir
+      </button>
+    </div>
+  );
+
   if (resultado.tipo === "consultar_profesional") {
     return (
       <Pantalla titulo="Antes de empezar, consulta">
@@ -13,12 +30,13 @@ export function MensajeSeguridad({ resultado }: { resultado: ResultadoSeguridad 
           hacer esfuerzo. Antes de entrenar, consulta a un profesional de la salud.
         </p>
         <p className="texto-tenue">
-          Por eso no generamos una rutina automática. Cuando tengas el visto bueno, puedes cambiar
-          tus respuestas desde tu perfil.
+          Por eso no generamos una rutina automática. Si te equivocaste al contestar o ya tienes el
+          visto bueno de un profesional, puedes cambiar tus respuestas.
         </p>
         <p className="aviso-medico">
           Si tienes dolor en el pecho en este momento, busca atención médica de inmediato.
         </p>
+        {acciones}
       </Pantalla>
     );
   }
@@ -36,6 +54,7 @@ export function MensajeSeguridad({ resultado }: { resultado: ResultadoSeguridad 
         <p className="aviso-medico">
           Higanbana da orientación general y no sustituye a un profesional de la salud.
         </p>
+        {acciones}
       </Pantalla>
     );
   }
