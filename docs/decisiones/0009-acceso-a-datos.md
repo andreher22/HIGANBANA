@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-11-19
-- **Versión:** (se anota al instalar)
+- **Versión:** @supabase/supabase-js 2.120
 
 ## Contexto
 La API necesita leer y escribir en Postgres.
