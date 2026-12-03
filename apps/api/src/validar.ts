@@ -1,7 +1,11 @@
 import type { Context } from "hono";
 import type { z } from "zod";
 
-type Resultado<T> = { ok: true; datos: T } | { ok: false; respuesta: Response };
+// Las dos ramas declaran las mismas propiedades (con `never` en la que no aplica) para que
+// el tipo se entienda igual con y sin modo estricto: Vercel compila sin nuestro tsconfig.
+type Resultado<T> =
+  | { ok: true; datos: T; respuesta?: never }
+  | { ok: false; datos?: never; respuesta: Response };
 
 /**
  * Lee el cuerpo JSON y lo valida con un esquema de packages/shared.
