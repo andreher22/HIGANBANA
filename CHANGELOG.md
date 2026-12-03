@@ -4,7 +4,7 @@ Cambios importantes de cada versión de Higanbana.
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/);
 versiones con [SemVer](https://semver.org/lang/es/). Las versiones `0.x` son previas al lanzamiento público.
 
-## [Sin publicar] · v1.0.0 en preparación (fases 1 a 5)
+## [1.0.0] - 2026-12-03 · Primer deploy (fases 1 a 5)
 
 ### Agregado
 - **Base técnica:** monorepo pnpm (web, API, motor y esquemas), TypeScript estricto, ESLint, Vitest y CI en GitHub Actions.
@@ -21,7 +21,7 @@ versiones con [SemVer](https://semver.org/lang/es/). Las versiones `0.x` son pre
 - Términos de uso y guía del deploy (`docs/deploy.md`).
 - **Ajustes del estudio de entrenamiento:** pregunta de lugar (casa, gym o ambos; gym "próximamente"), más equipo en casa (banda, mancuernas, cuerda), zonas con dolor con sustitución de ejercicios y sin saltos si duele rodilla o tobillo, botón "Me duele" en la sesión (D5), regresión tras dos sesiones bajo el mínimo (P3) y ajuste por sueño acumulado (D2). Migración 0005.
 
-### Pendiente antes de publicar
+### Pendiente (no bloquea esta versión)
 - Completar el aviso de privacidad (responsable, domicilio, correo, regiones) y una revisión legal.
 - Validar las fichas (✱) y escribir las 2 de hipopresivos (Respira).
 - Desbloquear GitHub Actions (facturación de la cuenta) y hacer el deploy siguiendo `docs/deploy.md`.
@@ -43,4 +43,5 @@ versiones con [SemVer](https://semver.org/lang/es/). Las versiones `0.x` son pre
 - Validar las propuestas ✱ de las fichas.
 - Revisión legal del aviso de privacidad antes del lanzamiento.
 
+[1.0.0]: https://github.com/andreher22/HIGANBANA/releases/tag/v1.0.0
 [0.1.0]: https://github.com/andreher22/HIGANBANA/releases/tag/v0.1.0

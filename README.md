@@ -4,7 +4,7 @@ Free, mobile-first fitness web app for beginners training at home or at the gym.
 
 App fitness gratuita para principiantes. Rutinas por bloques ABCD: si solo tienes 15 minutos, haces el bloque A y el día cuenta.
 
-> **v1.0.0 en preparación** · Ver [CHANGELOG](CHANGELOG.md) y la [guía del deploy](docs/deploy.md).
+> **v1.0.0** · Ver [CHANGELOG](CHANGELOG.md) y la [guía del deploy](docs/deploy.md).
 
 ## Qué hace
 

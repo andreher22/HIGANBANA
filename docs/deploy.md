@@ -29,7 +29,7 @@ Un proyecto **separado** del de pruebas.
    ```bash
    pnpm exec supabase login
    pnpm exec supabase link --project-ref <id-del-proyecto>
-   pnpm exec supabase db push --include-seed   # migraciones + catálogo (seed.sql)
+   pnpm exec supabase db push --remote --include-seed   # migraciones + catálogo (seed.sql)
    ```
 3. *Authentication → URL Configuration*:
    - **Site URL:** la URL de producción de la web (ej. `https://higanbana.vercel.app`).

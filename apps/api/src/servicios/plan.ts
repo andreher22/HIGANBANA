@@ -5,10 +5,11 @@ import { leerCatalogo } from "../datos/catalogo";
 import { leerPerfil } from "../datos/perfil";
 import { decisionesDeProgresion, ejerciciosConDolorReciente } from "./progresion";
 
+// Mismas propiedades en todas las ramas (ver apps/api/src/validar.ts).
 export type ResultadoPlan =
-  | { ok: true; id: number; plan: SemanaPlan; avisos: string[] }
-  | { ok: false; error: "cuestionario_incompleto" }
-  | { ok: false; error: "sin_rutina"; seguridad: unknown };
+  | { ok: true; id: number; plan: SemanaPlan; avisos: string[]; error?: never; seguridad?: never }
+  | { ok: false; error: "cuestionario_incompleto"; id?: never; plan?: never; avisos?: never; seguridad?: never }
+  | { ok: false; error: "sin_rutina"; seguridad: unknown; id?: never; plan?: never; avisos?: never };
 
 /**
  * Lee perfil, preferencias y catálogo, llama al motor y guarda el resultado en `planes`.
