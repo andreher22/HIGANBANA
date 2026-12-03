@@ -4,6 +4,7 @@ import { Entrar, RevisaTuCorreo } from "./features/auth/Entrar";
 import { Registro } from "./features/auth/Registro";
 import { Inicio } from "./features/inicio/Inicio";
 import { AvisoPrivacidad } from "./features/legal/AvisoPrivacidad";
+import { Terminos } from "./features/legal/Terminos";
 import { Consentimiento, SinConsentimientoSalud } from "./features/onboarding/Consentimiento";
 import { Cuestionario } from "./features/onboarding/Cuestionario";
 import { MensajeSeguridad } from "./features/onboarding/ResultadoSeguridad";
@@ -22,6 +23,7 @@ export function App() {
       <Route path="/entrar" element={<Entrar />} />
       <Route path="/revisa-tu-correo" element={<RevisaTuCorreo />} />
       <Route path="/aviso-de-privacidad" element={<AvisoPrivacidad />} />
+      <Route path="/terminos" element={<Terminos />} />
       <Route path="/solo-mayores" element={<MensajeSeguridad resultado={{ tipo: "bloqueado", motivo: "menor_de_edad" }} />} />
       <Route path="/app/*" element={<ZonaPrivada />} />
       <Route path="*" element={<Navigate to="/" replace />} />

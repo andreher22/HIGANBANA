@@ -14,6 +14,7 @@
     "@higanbana/engine": "workspace:*",
     "@higanbana/shared": "workspace:*",
     "@hono/node-server": "^2.1.11",
+    "@sentry/node": "^11.23.0",
     "@supabase/supabase-js": "^2.120.0",
     "hono": "^4.13.23",
     "zod": "^4.6.7"
